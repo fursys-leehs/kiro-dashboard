@@ -1,8 +1,12 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { getPool } from './db';
 import ordersRouter from './routes/orders';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 
 const REQUIRED_ENV = ['DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD'];
@@ -33,6 +37,13 @@ async function start() {
   app.use(cors());
   app.use(express.json());
   app.use('/api/orders', ordersRouter);
+
+  // 프로덕션: 빌드된 정적 파일 서빙
+  const distPath = path.join(__dirname, '../dist');
+  app.use(express.static(distPath));
+  app.get('*', (_req, res) => {
+    res.sendFile(path.join(distPath, 'index.html'));
+  });
 
   app.listen(PORT, () => {
     console.log(`[서버] http://localhost:${PORT} 에서 실행 중`);
